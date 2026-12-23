@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>Sesle yazma denemesi</title>
+<style>
+:root{color-scheme:light dark;--z:#f4f4f1;--k:#fff;--y:#1c1c1a;--s:#5e5e58;--c:#d9d9d2;--v:#0b6b4f;--vy:#fff;--h:#b3261e}
+@media (prefers-color-scheme:dark){:root{--z:#161715;--k:#22241f;--y:#f1f1ec;--s:#a9aaa2;--c:#3a3c36;--v:#4cc39a;--vy:#08261c;--h:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--z);color:var(--y);font:16px/1.45 system-ui,sans-serif;padding:18px 16px calc(28px + env(safe-area-inset-bottom));max-width:620px;margin-inline:auto}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:26px 0 8px}p{margin:0 0 10px}.s{color:var(--s);font-size:14.5px}
+.k{background:var(--k);border:1px solid var(--c);border-radius:12px;padding:14px;margin:10px 0}
+button{font:inherit;font-weight:650;min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--c);background:var(--k);color:var(--y);width:100%}
+button.a{background:var(--v);color:var(--vy);border-color:var(--v)}button.din{background:var(--h);border-color:var(--h);color:#fff}button:disabled{opacity:.5}
+.iki{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sec{border-color:var(--v);box-shadow:inset 0 0 0 1px var(--v)}
+#soyle{font-size:19px;line-height:1.4;margin:0}#cik{font-size:19px;min-height:54px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bar{height:8px;border-radius:9px;background:var(--c);overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;width:0;background:var(--v)}
+.hata{color:var(--h);font-weight:600}.don td{padding:6px 0;border-top:1px solid var(--c);vertical-align:top;font-size:15px}.don{width:100%;border-collapse:collapse}
+</style></head><body>
+<h1>Sesle yazma denemesi</h1>
+<p class="s">Ses telefonda yazıya çevrilir, hiçbir yere gönderilmez. Yine de gerçek hasta bilgisi söyleme.</p>
+<h2>1. Model</h2>
+<div class="iki"><button id="mk" class="sec">Küçük<br><span class="s">≈ 11 MB iner</span></button><button id="mb">Büyük<br><span class="s">≈ 76 MB iner</span></button></div>
+<div class="k" id="yk"><button class="a" id="yukle">Modeli indir</button><div class="bar" hidden><i></i></div><div id="yd" class="s" role="status" style="margin-top:8px"></div></div>
+<h2>2. Şunu oku</h2>
+<div class="k"><p id="soyle"></p></div>
+<div class="iki"><button id="mik" class="a" disabled>Konuş</button><button id="son">Başka cümle</button></div>
+<div class="k"><div id="cik" aria-live="polite"></div><div id="sd" class="s"></div></div>
+<h2>3. Sonuçlar</h2>
+<div class="k"><table class="don" id="tb"></table><div id="oz" class="s"></div></div>
+<button id="kop" disabled>Sonuçları kopyala</button>
+<p class="s" style="margin-top:22px">Ses tanıma: <a href="https://huggingface.co/atasoglu/seda-v0.2">seda-v0.2</a> ve <a href="https://huggingface.co/atasoglu/seda-v0.2-tiny">seda-v0.2-tiny</a> (atasoglu, CC BY-SA 4.0), <a href="https://github.com/k2-fsa/sherpa-onnx">sherpa-onnx</a> (Apache 2.0).</p>
+<script>
+'use strict';
+const CUMLE = ['Hastanın genel durumu iyi, vitalleri stabil, batın rahat, defans ve rebound yok.', 'Postoperatif ikinci gün, gaz çıkışı var, gaita çıkışı yok, oral alımı tolere ediyor.', 'Laparoskopik kolesistektomi yapıldı, dren yüz elli cc seröz geldi.', 'MRCP sonuçlandı, koledokta taş izlendi, ERCP planlandı.', 'Kardiyoloji konsültasyonu istendi, ekokardiyografi yapılacak.', 'Perianal apse drenajı yapıldı, lokal pansuman önerildi.', 'Genel cerrahi açısından acil cerrahi girişim düşünülmedi.', 'Yara yeri temiz, akıntı yok, pansuman yapıldı, nazogastrik sonda çekildi.'];
+const TERIM = ["apandisit", "apendektomi", "kolesistit", "kolesistektomi", "laparoskopik", "laparotomi", "koledok", "koledokolityazis", "pankreatit", "anastomoz", "anastomoz kaçağı", "ileostomi", "kolostomi", "stoma", "ileus", "herni", "insizyonel herni", "inguinal herni", "umbilikal herni", "mezenter", "çekum", "rektosigmoid", "rektum", "sigmoid", "duodenum", "jejunum", "splenektomi", "hepatektomi", "gastrektomi", "tiroidektomi", "total tiroidektomi", "tiroid nodülü", "paratiroid", "mastektomi", "lumpektomi", "aksiller", "trukat biyopsi", "ince iğne aspirasyon biyopsisi", "adenokarsinom", "metastaz", "lenfadenopati", "tümöral kitle", "perianal apse", "perianal fistül", "fissür", "hemoroid", "seton", "defans", "rebound", "batın rahat", "sağ alt kadran", "hassasiyet", "postoperatif", "preoperatif", "nazogastrik sonda", "foley sonda", "hemovak", "seröz", "hemorajik", "pürülan", "debridman", "pansuman", "eviserasyon", "seroma", "hematom", "transfüzyon", "eritrosit süspansiyonu", "hemogram", "lökosit", "trombosit", "amilaz", "lipaz", "bilirubin", "kalsiyum", "parathormon", "tomografi", "ultrasonografi", "kolonoskopi", "endoskopi", "gastroskopi", "ekokardiyografi", "konsültasyon", "konsültasyonu istendi", "kardiyoloji", "nefroloji", "enfeksiyon hastalıkları", "anestezi", "gastroenteroloji", "girişimsel radyoloji", "perkütan drenaj", "derin ven trombozu", "profilaksi", "heparin", "antibiyotik", "oral alım", "gaita çıkışı", "gaz çıkışı", "mobilize", "vitalleri stabil", "eksitus", "taburcu", "patoloji", "genel cerrahi", "acil cerrahi girişim düşünülmedi"];
+const $ = (x) => document.getElementById(x), M = { k: ['Küçük', 'atasoglu/seda-v0.2-tiny'], b: ['Büyük', 'atasoglu/seda-v0.2'] };
+// ---- İşçi: model indirme, önbellek, tanıma
+const ISCI = `
+const C='https://cdn.jsdelivr.net/npm/sherpa-onnx@2.0.4/',H='https://huggingface.co/',P='https://cdn.jsdelivr.net/npm/path-browserify@1.0.1/index.js';
+let indi=0,agdan=0;
+async function al(u){let c=null;try{c=await caches.open('ses-deneme-1');const v=await c.match(u);if(v)return new Uint8Array(await v.arrayBuffer())}catch(e){}
+ const r=await fetch(u);if(!r.ok)throw new Error('İndirilemedi ('+r.status+')');const o=r.body.getReader(),L=[];let n=0;for(;;){const {done,value}=await o.read();if(done)break;L.push(value);n+=value.length;indi+=value.length;postMessage({t:'ind',n:indi})}
+ agdan+=n;const b=new Uint8Array(n);let k=0;for(const x of L){b.set(x,k);k+=x.length}try{if(c)await c.put(u,new Response(b.slice()))}catch(e){}return b}
+const met=async u=>new TextDecoder().decode(await al(u));
+const mk=f=>{const m={exports:{}};new Function('module','exports','require',f)(m,m.exports,n=>n==='path'?self.PB:({}));return m.exports};
+let W,asr,rec=null,s=null,ses=0,ms=0;
+async function kur({repo,hot}){const T=performance.now();indi=agdan=0;
+ if(!W){const pb=await met(P);self.process={cwd:()=>'/'};self.PB=mk(pb);self.PB.posix=self.PB;delete self.process;
+  const wb=await al(C+'sherpa-onnx-wasm-nodejs.wasm');let g=await met(C+'sherpa-onnx-wasm-nodejs.js');
+  g=g.replace('if(!ENVIRONMENT_IS_NODE){throw new Error("NODERAWFS is currently only supported on Node.js environment.")}','').replace('for(var _key in NODERAWFS){FS[_key]=_wrapNodeError(NODERAWFS[_key])}','');
+  const m={wasmBinary:wb.buffer,print:()=>{},printErr:()=>{}};await mk(g)(m);asr=mk(await met(C+'sherpa-onnx-asr.js')+';module.exports={createOnlineRecognizer}');W=m}
+ const b=H+repo+'/resolve/main/',put=(n,d)=>{try{W.FS_unlink('/'+n)}catch(e){}W.FS_createDataFile('/',n,d,true,true,true)};
+ const tk=await al(b+'tokens.txt'),e=await al(b+'c32/encoder.int8.onnx'),d=await al(b+'c32/decoder.onnx'),j=await al(b+'c32/joiner.int8.onnx');const T1=performance.now();
+ if(rec){rec.free();rec=null}put('t',tk);put('e',e);put('d',d);put('j',j);
+ const L=new TextDecoder().decode(tk).trim().split('\\n').map(x=>x.split(' ')[0]);put('v',new TextEncoder().encode(L.map((x,i)=>x+'\\t'+(-i)).join('\\n')+'\\n'));const hb=hot.join('\\n');
+ rec=asr.createOnlineRecognizer(W,{featConfig:{sampleRate:16000,featureDim:80},modelConfig:{transducer:{encoder:'/e',decoder:'/d',joiner:'/j'},tokens:'/t',numThreads:1,provider:'cpu',debug:0,modelType:'',modelingUnit:'bpe',bpeVocab:'/v'},decodingMethod:'modified_beam_search',maxActivePaths:4,enableEndpoint:0,rule1MinTrailingSilence:9,rule2MinTrailingSilence:9,rule3MinUtteranceLength:99,hotwordsFile:'',hotwordsBuf:hb,hotwordsBufSize:new TextEncoder().encode(hb).length,hotwordsScore:1.5,ruleFsts:'',ruleFars:''});
+ for(const n of ['e','d','j'])try{W.FS_unlink('/'+n)}catch(x){}
+ return {ind:Math.round((T1-T)/100)/10,ac:Math.round((performance.now()-T1)/100)/10,mb:Math.round(agdan/1e5)/10}}
+const coz=()=>{const t=performance.now();while(rec.isReady(s))rec.decode(s);ms+=performance.now()-t;return rec.getResult(s).text.trim()};
+onmessage=async e=>{const {t,v}=e.data;try{
+ if(t==='kur')postMessage({t:'kuruldu',v:await kur(v)});
+ else if(t==='bas'){if(s)s.free();s=rec.createStream();ses=ms=0}
+ else if(t==='ses'&&s){s.acceptWaveform(16000,v);ses+=v.length/16000;postMessage({t:'ara',v:coz()})}
+ else if(t==='bit'&&s){s.acceptWaveform(16000,new Float32Array(24000));s.inputFinished();const m=coz();s.free();s=null;postMessage({t:'bitti',v:{m,ses,ms,z:Date.now()-v}})}
+}catch(x){postMessage({t:'hata',v:String(x&&x.message||x)})}};`;
+let w = null, sec = 'k', hazir = '', ci = 0, din = null, kayit = [], bilgi = {};
+const isci = () => { if (w) return; w = new Worker(URL.createObjectURL(new Blob([ISCI], { type: 'text/javascript' }))); w.onmessage = gelen; w.onerror = (e) => hata(e.message || 'İşçi başlamadı'); };
+const hata = (m) => { $('yd').className = 'hata'; $('yd').textContent = m; $('yukle').disabled = false; };
+const goster = () => { $('soyle').textContent = CUMLE[ci]; $('mk').className = sec === 'k' ? 'sec' : ''; $('mb').className = sec === 'b' ? 'sec' : ''; $('mik').disabled = hazir !== sec; $('yukle').textContent = hazir === sec ? 'Model hazır' : 'Modeli indir'; };
+const kel = (x) => x.toLocaleLowerCase('tr').replace(/[^a-zçğıöşü0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+const yanlis = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] !== b[j - 1])); return d[a.length][b.length]; };
+function gelen(e) {
+  const { t, v, n } = e.data;
+  if (t === 'ind') { const top = sec === 'k' ? 24.8e6 : 90.2e6; document.querySelector('.bar i').style.width = Math.min(100, 100 * n / top) + '%'; $('yd').textContent = 'İniyor: ' + (n / 1e6).toFixed(0) + ' MB (açılmış hali)'; }
+  if (t === 'kuruldu') { hazir = sec; bilgi[sec] = v; document.querySelector('.bar').hidden = true; $('yukle').disabled = false; $('yd').textContent = (v.mb ? 'İndirme ' + v.ind + ' sn' : 'Telefondan açıldı, ' + v.ind + ' sn') + ', hazırlanma ' + v.ac + ' sn.'; goster(); }
+  if (t === 'ara' && din) $('cik').textContent = v;
+  if (t === 'bitti') {
+    const a = kel(CUMLE[ci]), y = yanlis(a, kel(v.m)); $('cik').textContent = v.m || '(boş)'; $('sd').textContent = 'Durdurduktan ' + (v.z / 1000).toFixed(1) + ' sn sonra hazır.';
+    kayit.push({ m: M[sec][0], hedef: CUMLE[ci], cikan: v.m, y, n: a.length, hiz: v.ms / 1000 / Math.max(.1, v.ses), z: v.z }); $('mik').disabled = false; $('kop').disabled = false;
+    const tr = $('tb').insertRow(0), td = tr.insertCell(); td.textContent = M[sec][0] + ': ' + v.m; const t2 = tr.insertCell(); t2.style.cssText = 'text-align:right;white-space:nowrap;padding-left:10px'; t2.textContent = y + '/' + a.length + ' yanlış';
+    $('oz').textContent = Object.values(M).map(([ad]) => { const L = kayit.filter((x) => x.m === ad); return L.length ? ad + ': ' + L.reduce((s, x) => s + x.y, 0) + '/' + L.reduce((s, x) => s + x.n, 0) + ' kelime yanlış, işlem süresi konuşmanın ' + (L.reduce((s, x) => s + x.hiz, 0) / L.length).toFixed(2) + ' katı' : ''; }).filter(Boolean).join('. ');
+  }
+  if (t === 'hata') { din = null; hata('Hata: ' + v); goster(); }
+}
+$('mk').onclick = () => { if (!din) { sec = 'k'; goster(); } }; $('mb').onclick = () => { if (!din) { sec = 'b'; goster(); } };
+$('yukle').onclick = () => { if (hazir === sec) return; isci(); hazir = ''; $('yukle').disabled = true; $('yd').className = 's'; $('yd').textContent = 'Başlıyor…'; const b = document.querySelector('.bar'); b.hidden = false; b.firstChild.style.width = 0; goster(); w.postMessage({ t: 'kur', v: { repo: M[sec][1], hot: TERIM } }); };
+$('son').onclick = () => { if (din) return; ci = (ci + 1) % CUMLE.length; $('cik').textContent = ''; $('sd').textContent = ''; goster(); };
+async function basla() {
+  $('sd').className = 's'; $('sd').textContent = ''; $('cik').textContent = 'Dinliyorum…';
+  let ak; try { ak = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: true, autoGainControl: true } }); } catch (e) { $('cik').textContent = ''; $('sd').className = 'hata'; $('sd').textContent = 'Mikrofon açılamadı: ' + (e && e.name || 'bu tarayıcı izin vermiyor'); return; }
+  const ac = new (window.AudioContext || window.webkitAudioContext)(), kay = ac.createMediaStreamSource(ak), d = ac.createScriptProcessor(4096, 1, 1), oran = ac.sampleRate / 16000; let art = [], bir = 0, poz = 0, son = 0;
+  await ac.resume(); w.postMessage({ t: 'bas' });
+  // 16 kHz'e indirirken komşu örneklerin ortalaması alınır (tiz seslerin kalına karışmaması için)
+  const indir = (x) => { const o = []; for (let i = 0; i < x.length; i++) { bir += x[i]; son++; poz += 1; if (poz >= oran) { o.push(bir / son); bir = 0; son = 0; poz -= oran; } } return o; };
+  const yolla = () => { if (art.length) { const f = new Float32Array(art); art = []; w.postMessage({ t: 'ses', v: f }, [f.buffer]); } };
+  d.onaudioprocess = (e) => { for (const x of indir(e.inputBuffer.getChannelData(0))) art.push(x); if (art.length >= 5120) yolla(); };
+  kay.connect(d); d.connect(ac.destination);
+  din = { dur() { yolla(); w.postMessage({ t: 'bit', v: Date.now() }); d.onaudioprocess = null; ak.getTracks().forEach((t) => t.stop()); ac.close(); } };
+  $('mik').textContent = 'Durdur'; $('mik').className = 'din';
+}
+$('mik').onclick = () => { if (din) { din.dur(); din = null; $('mik').textContent = 'Konuş'; $('mik').className = 'a'; $('mik').disabled = true; $('sd').textContent = 'Yazıya çevriliyor…'; } else basla(); };
+$('kop').onclick = async () => {
+  const m = ['Sesle yazma denemesi', navigator.userAgent, 'çekirdek ' + navigator.hardwareConcurrency + ', bellek ' + (navigator.deviceMemory || '?') + ' GB', JSON.stringify(bilgi), $('oz').textContent, ...kayit.map((x) => x.m + ' ' + x.y + '/' + x.n + ' (' + x.hiz.toFixed(2) + 'x, ' + x.z + ' ms)\n  hedef: ' + x.hedef + '\n  çıkan: ' + x.cikan)].join('\n');
+  try { await navigator.clipboard.writeText(m); $('kop').textContent = 'Kopyalandı'; } catch (e) { const a = document.createElement('textarea'); a.value = m; a.style.cssText = 'width:100%;height:200px;margin-top:10px;font:13px monospace'; $('kop').after(a); a.select(); }
+};
+goster();
+</script></body></html>
